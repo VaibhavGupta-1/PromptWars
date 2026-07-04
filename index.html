@@ -1,0 +1,2367 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CultureCompass — Destination Discovery & Cultural Experiences</title>
+  
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Personalized cultural discovery guides powered by Groq. Discover hidden gems, immersive stories, local etiquette, and authentic experiences tailored for your journey.">
+  <meta name="author" content="CultureCompass">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* -----------------------------------------
+       DESIGN SYSTEM & VARIABLES
+    ----------------------------------------- */
+    :root {
+      --color-bg: #fbf9f6;
+      --color-bg-paper: #faf6f0;
+      --color-text: #2a2725;
+      --color-text-muted: #6e6760;
+      
+      --accent-terracotta: #bd5338;
+      --accent-terracotta-light: #f7edea;
+      
+      --accent-olive: #4a5a49;
+      --accent-olive-light: #eef2ed;
+      
+      --accent-gold: #a36e16; /* Darker gold to meet WCAG AA contrast of > 4.5:1 on light background */
+      --accent-gold-light: #faf4e8;
+      
+      --accent-indigo: #2c3e50;
+      --accent-indigo-light: #edf2f7;
+      
+      --card-bg: #ffffff;
+      --border-color: #e8e2d9;
+      --input-bg: #ffffff;
+      --shadow-sm: 0 4px 12px rgba(42, 39, 37, 0.03);
+      --shadow-md: 0 12px 30px rgba(42, 39, 37, 0.06);
+      --shadow-lg: 0 20px 40px rgba(42, 39, 37, 0.1);
+      
+      --font-serif: "Playfair Display", Georgia, serif;
+      --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      --font-display: "Cinzel", Georgia, serif;
+      
+      --border-radius: 12px;
+      --transition-smooth: all 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    [data-theme="dark"] {
+      --color-bg: #131211;
+      --color-bg-paper: #1a1817;
+      --color-text: #eae5e0;
+      --color-text-muted: #a59e97;
+      
+      --accent-terracotta: #e07255;
+      --accent-terracotta-light: #2c1a16;
+      
+      --accent-olive: #9cb79b; /* Lighter olive to meet WCAG AA contrast of > 4.5:1 on dark background */
+      --accent-olive-light: #1b241a;
+      
+      --accent-gold: #e2a63d;
+      --accent-gold-light: #2c2214;
+      
+      --accent-indigo: #8cb0d4; /* Lighter indigo to meet WCAG AA contrast of > 4.5:1 on dark background */
+      --accent-indigo-light: #16202b;
+      
+      --card-bg: #1e1b1a;
+      --border-color: #302a26;
+      --input-bg: #262220;
+      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.5);
+      --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.7);
+    }
+
+    /* -----------------------------------------
+       BASE RESET & LAYOUT
+    ----------------------------------------- */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      background-image: radial-gradient(var(--border-color) 0.8px, transparent 0.8px);
+      background-size: 24px 24px;
+    }
+
+    /* -----------------------------------------
+       TYPOGRAPHY
+    ----------------------------------------- */
+    h1, h2, h3, h4 {
+      font-family: var(--font-serif);
+      font-weight: 600;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* -----------------------------------------
+       HEADER
+    ----------------------------------------- */
+    header {
+      background-color: rgba(251, 249, 246, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      transition: var(--transition-smooth);
+    }
+    [data-theme="dark"] header {
+      background-color: rgba(19, 18, 17, 0.85);
+    }
+
+    .header-container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 1.25rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-text {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      color: var(--accent-terracotta);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .btn-icon {
+      background: none;
+      border: 1px solid var(--border-color);
+      color: var(--color-text);
+      padding: 0.6rem;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition-smooth);
+    }
+
+    .btn-icon:hover {
+      background-color: var(--border-color);
+      transform: translateY(-2px);
+    }
+
+    /* -----------------------------------------
+       CONFIG PANEL / DRAWERS
+    ----------------------------------------- */
+    .slide-over {
+      position: fixed;
+      top: 0;
+      right: -420px;
+      width: 100%;
+      max-width: 400px;
+      height: 100%;
+      background-color: var(--card-bg);
+      border-left: 1px solid var(--border-color);
+      box-shadow: var(--shadow-lg);
+      z-index: 200;
+      transition: var(--transition-smooth);
+      padding: 2.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      overflow-y: auto;
+    }
+
+    .slide-over.active {
+      right: 0;
+    }
+
+    .backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.4);
+      z-index: 150;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      backdrop-filter: blur(4px);
+    }
+
+    .backdrop.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* -----------------------------------------
+       HERO COVER & LANDING PAGE
+    ----------------------------------------- */
+    .hero-banner {
+      position: relative;
+      width: 100%;
+      height: 480px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: #ffffff;
+      text-align: center;
+      background-color: #2a2725;
+    }
+
+    .hero-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.4;
+      filter: contrast(1.1) brightness(0.9);
+      transition: opacity 0.5s ease;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(to bottom, rgba(30, 27, 26, 0.4) 0%, rgba(19, 18, 17, 0.9) 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 10;
+      max-width: 900px;
+      padding: 2rem;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      background-color: rgba(189, 83, 56, 0.2);
+      border: 1px solid var(--accent-terracotta);
+      padding: 0.4rem 1.2rem;
+      border-radius: 50px;
+      color: #ffd6cc;
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: 4rem;
+      line-height: 1.1;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+
+    .hero-subtitle {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.4rem;
+      max-width: 700px;
+      margin: 0 auto;
+      opacity: 0.9;
+    }
+
+    /* -----------------------------------------
+       MAIN CONTAINER & FORM
+    ----------------------------------------- */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 3rem 2rem;
+    }
+
+    .search-panel {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow-md);
+      padding: 3rem;
+      margin-top: -120px;
+      position: relative;
+      z-index: 20;
+      transition: var(--transition-smooth);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 2.5rem;
+    }
+
+    @media (max-width: 900px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .search-panel {
+        margin-top: -40px;
+        padding: 2rem 1.5rem;
+      }
+      .hero-title {
+        font-size: 2.5rem;
+      }
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .form-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-terracotta);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .text-input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .text-input-icon {
+      position: absolute;
+      left: 1.25rem;
+      color: var(--color-text-muted);
+      pointer-events: none;
+    }
+
+    .input-text {
+      width: 100%;
+      padding: 1.1rem 1rem 1.1rem 3.2rem;
+      background-color: var(--input-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      font-size: 1.05rem;
+      outline: none;
+      transition: var(--transition-smooth);
+    }
+
+    .input-text:focus {
+      border-color: var(--accent-terracotta);
+      box-shadow: 0 0 0 3px rgba(189, 83, 56, 0.15);
+    }
+
+    .select-dropdown {
+      width: 100%;
+      padding: 1.1rem 1rem;
+      background-color: var(--input-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      background-size: 1.2rem;
+      transition: var(--transition-smooth);
+    }
+
+    .select-dropdown:focus {
+      border-color: var(--accent-terracotta);
+      box-shadow: 0 0 0 3px rgba(189, 83, 56, 0.15);
+    }
+
+    /* Interests Pills/Badges Checkboxes */
+    .interests-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+    }
+
+    .interest-pill {
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .interest-pill input {
+      position: absolute;
+      opacity: 0;
+      cursor: pointer;
+      height: 0;
+      width: 0;
+    }
+
+    .pill-content {
+      background-color: var(--color-bg);
+      border: 1px solid var(--border-color);
+      color: var(--color-text-muted);
+      padding: 0.85rem 1.2rem;
+      border-radius: 50px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      transition: var(--transition-smooth);
+    }
+
+    .interest-pill:hover .pill-content {
+      border-color: var(--accent-terracotta);
+      color: var(--color-text);
+      transform: translateY(-1px);
+    }
+
+    .interest-pill input:checked + .pill-content {
+      background-color: var(--accent-terracotta-light);
+      border-color: var(--accent-terracotta);
+      color: var(--accent-terracotta);
+      font-weight: 600;
+    }
+
+    .interest-pill input:focus-visible + .pill-content {
+      outline: 2px solid var(--accent-terracotta);
+      outline-offset: 2px;
+    }
+
+    /* Explore Button */
+    .btn-explore {
+      background-color: var(--accent-terracotta);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      border: none;
+      padding: 1.2rem 2.5rem;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      box-shadow: 0 4px 15px rgba(189, 83, 56, 0.3);
+      transition: var(--transition-smooth);
+      width: 100%;
+    }
+
+    .btn-explore:hover {
+      background-color: #a8462b;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(189, 83, 56, 0.45);
+    }
+
+    .btn-explore:active {
+      transform: translateY(0);
+    }
+
+    /* -----------------------------------------
+       API KEY ALERTS & STATES
+    ----------------------------------------- */
+    .api-warning {
+      background-color: var(--accent-gold-light);
+      border: 1px solid var(--accent-gold);
+      border-radius: var(--border-radius);
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+      color: var(--color-text);
+      margin-bottom: 2rem;
+    }
+
+    .api-warning-icon {
+      color: var(--accent-gold);
+      flex-shrink: 0;
+    }
+
+    .api-warning-action {
+      margin-left: auto;
+      background: none;
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold);
+      padding: 0.3rem 0.8rem;
+      border-radius: var(--border-radius);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+
+    .api-warning-action:hover {
+      background-color: var(--accent-gold);
+      color: var(--card-bg);
+    }
+
+    /* -----------------------------------------
+       LOADING & ANIMATION SCREEN
+    ----------------------------------------- */
+    .loading-overlay {
+      display: none;
+      text-align: center;
+      padding: 5rem 2rem;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow-md);
+      margin-top: 2rem;
+      animation: fadeIn 0.4s ease forwards;
+    }
+
+    .compass-spinner {
+      position: relative;
+      width: 100px;
+      height: 100px;
+      margin: 0 auto 2rem auto;
+      border: 2px solid var(--border-color);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .compass-needle {
+      position: absolute;
+      width: 6px;
+      height: 45px;
+      background: linear-gradient(to bottom, var(--accent-terracotta) 50%, var(--accent-indigo) 50%);
+      border-radius: 10px;
+      transform-origin: 50% 50%;
+      animation: spin 3s cubic-bezier(0.68, -0.6, 0.32, 1.6) infinite;
+    }
+
+    .loading-message {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.5rem;
+      color: var(--accent-terracotta);
+      height: 2.5rem;
+      transition: opacity 0.5s ease;
+    }
+
+    .loading-subtext {
+      color: var(--color-text-muted);
+      font-size: 0.95rem;
+      margin-top: 0.5rem;
+    }
+
+    /* -----------------------------------------
+       OUTPUT: DISCOVERY CARDS
+    ----------------------------------------- */
+    .discovery-layout {
+      display: none;
+      flex-direction: column;
+      gap: 4rem;
+      margin-top: 4rem;
+      animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Global Section Title */
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      text-align: center;
+      margin-bottom: 2.5rem;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+    }
+
+    .section-title::after {
+      content: "";
+      position: absolute;
+      bottom: -10px;
+      width: 60px;
+      height: 2px;
+      background-color: var(--accent-terracotta);
+    }
+
+    /* Segment 1: Hero Info Block */
+    .discovery-hero {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      padding: 3rem;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .discovery-hero::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background-color: var(--accent-terracotta);
+    }
+
+    .dest-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--accent-terracotta);
+      font-weight: 600;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      margin-bottom: 1rem;
+    }
+
+    .dest-summary {
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      line-height: 1.5;
+      font-style: italic;
+      color: var(--color-text);
+      max-width: 950px;
+    }
+
+    /* Segment 2: Must-See Attractions (Terracotta Card Grid) */
+    .attractions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 2rem;
+    }
+
+    .attraction-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      padding: 2.25rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      transition: var(--transition-smooth);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .attraction-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 0 40px 40px 0;
+      border-color: transparent var(--accent-terracotta-light) transparent transparent;
+      transition: var(--transition-smooth);
+    }
+
+    .attraction-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--accent-terracotta);
+    }
+
+    .attraction-card:hover::after {
+      border-color: transparent var(--accent-terracotta) transparent transparent;
+    }
+
+    .card-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent-terracotta);
+      font-family: var(--font-serif);
+    }
+
+    .card-body {
+      font-size: 0.95rem;
+      color: var(--color-text-muted);
+      line-height: 1.6;
+    }
+
+    .insider-tip {
+      background-color: var(--accent-terracotta-light);
+      border-radius: 8px;
+      padding: 1rem;
+      font-size: 0.9rem;
+      color: var(--color-text);
+      border-left: 3px solid var(--accent-terracotta);
+      margin-top: auto;
+    }
+
+    .insider-tip-title {
+      font-weight: 600;
+      color: var(--accent-terracotta);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* Segment 3: Hidden Gems (Olive Green Accent Background) */
+    .hidden-gems-section {
+      background-color: var(--accent-olive-light);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      padding: 3.5rem 3rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hidden-gems-title {
+      color: var(--accent-olive);
+    }
+
+    .hidden-gems-title::after {
+      background-color: var(--accent-olive);
+    }
+
+    .gems-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 2rem;
+    }
+
+    .gem-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      padding: 2.25rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      transition: var(--transition-smooth);
+    }
+
+    .gem-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--accent-olive);
+    }
+
+    .gem-card-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent-olive);
+      font-family: var(--font-serif);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .gem-find-box {
+      background-color: var(--accent-olive-light);
+      border-radius: 8px;
+      padding: 1rem;
+      font-size: 0.9rem;
+      color: var(--color-text);
+      border-left: 3px solid var(--accent-olive);
+      margin-top: auto;
+    }
+
+    .gem-find-title {
+      font-weight: 600;
+      color: var(--accent-olive);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* Segment 4: Immersive Story (Editorial Travel Vignette) */
+    .immersive-story-card {
+      background-color: #faf6ee;
+      border: 1px solid #ebdcb9;
+      border-radius: var(--border-radius);
+      padding: 4.5rem 3rem;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      background-image: radial-gradient(#dfd1ad 0.6px, transparent 0.6px);
+      background-size: 16px 16px;
+    }
+
+    [data-theme="dark"] .immersive-story-card {
+      background-color: #1e1913;
+      border-color: #3b2c1c;
+      background-image: radial-gradient(#3a2e21 0.6px, transparent 0.6px);
+    }
+
+    .story-content-wrapper {
+      max-width: 750px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .story-section-title {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #92753f;
+      margin-bottom: 1.5rem;
+    }
+
+    .story-text {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      line-height: 1.8;
+      color: var(--color-text);
+      text-align: justify;
+      hyphens: auto;
+    }
+
+    /* Dropcap Styling */
+    .story-text::first-letter {
+      float: left;
+      font-size: 4.5rem;
+      line-height: 0.85;
+      font-weight: 700;
+      padding-right: 0.65rem;
+      padding-top: 0.1rem;
+      color: var(--accent-terracotta);
+      font-family: var(--font-serif);
+    }
+
+    /* Segment 5: Local Events Timeline */
+    .events-section {
+      max-width: 850px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 2rem;
+      border-left: 2px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+
+    .timeline-item {
+      position: relative;
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: -2.7rem;
+      top: 0.3rem;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: var(--card-bg);
+      border: 4px solid var(--accent-gold);
+      z-index: 5;
+    }
+
+    .timeline-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      padding: 1.75rem 2rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .timeline-when {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-gold);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .timeline-title {
+      font-family: var(--font-serif);
+      font-size: 1.3rem;
+      color: var(--color-text);
+      font-weight: 600;
+    }
+
+    .timeline-why {
+      font-size: 0.95rem;
+      color: var(--color-text-muted);
+    }
+
+    /* Segment 6: Cultural Etiquette (Gold Accents) */
+    .etiquette-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .etiquette-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      padding: 2rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      border-top: 4px solid var(--accent-gold);
+    }
+
+    .etiquette-tip {
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--color-text);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .etiquette-reason {
+      font-size: 0.92rem;
+      color: var(--color-text-muted);
+      line-height: 1.6;
+    }
+
+    /* Segment 7: Authentic Experiences (Indigo Accent List) */
+    .experiences-wrapper {
+      background-color: var(--accent-indigo-light);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      padding: 3.5rem 3rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .experiences-title {
+      color: var(--accent-indigo);
+    }
+
+    .experiences-title::after {
+      background-color: var(--accent-indigo);
+    }
+
+    .experiences-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .experience-row {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      padding: 2rem;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    @media (max-width: 768px) {
+      .experience-row {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+      .hidden-gems-section, .experiences-wrapper {
+        padding: 2rem 1.25rem;
+      }
+    }
+
+    .exp-left {
+      border-right: 1px solid var(--border-color);
+      padding-right: 2rem;
+    }
+
+    @media (max-width: 768px) {
+      .exp-left {
+        border-right: none;
+        padding-right: 0;
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 1rem;
+      }
+    }
+
+    .exp-title {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      color: var(--accent-indigo);
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .exp-engage {
+      font-size: 0.95rem;
+      color: var(--color-text-muted);
+    }
+
+    .exp-engage-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-indigo);
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* Print / Share Buttons in Guide */
+    .guide-actions {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .btn-secondary {
+      background-color: var(--card-bg);
+      color: var(--color-text);
+      border: 1px solid var(--border-color);
+      padding: 0.85rem 1.8rem;
+      border-radius: var(--border-radius);
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition-smooth);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--border-color);
+      transform: translateY(-1px);
+    }
+
+    /* -----------------------------------------
+       ERROR STATE
+    ----------------------------------------- */
+    .error-container {
+      display: none;
+      background-color: #fdf2f2;
+      border: 1px solid #f5c2c2;
+      border-radius: var(--border-radius);
+      padding: 2rem;
+      color: #9b1c1c;
+      margin-top: 2rem;
+      text-align: center;
+      animation: fadeIn 0.4s ease forwards;
+    }
+    
+    [data-theme="dark"] .error-container {
+      background-color: #2b1818;
+      border-color: #572b2b;
+      color: #fca5a5;
+    }
+
+    .error-title {
+      font-family: var(--font-serif);
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+
+    .error-desc {
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* -----------------------------------------
+       RECENT EXPEDITIONS / HISTORY
+    ----------------------------------------- */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: var(--transition-smooth);
+      background-color: var(--color-bg);
+    }
+
+    .history-item:hover {
+      border-color: var(--accent-terracotta);
+      background-color: var(--accent-terracotta-light);
+      color: var(--accent-terracotta);
+    }
+
+    .history-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .history-dest {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .history-meta {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+    }
+
+    .history-delete {
+      color: var(--color-text-muted);
+      border: none;
+      background: none;
+      cursor: pointer;
+      padding: 0.2rem;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .history-delete:hover {
+      color: var(--accent-terracotta);
+      background-color: rgba(189, 83, 56, 0.1);
+    }
+
+    .history-empty {
+      font-size: 0.9rem;
+      color: var(--color-text-muted);
+      text-align: center;
+      padding: 1rem;
+      font-style: italic;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background-color: var(--accent-indigo);
+      color: #ffffff;
+      padding: 1rem 1.5rem;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow-lg);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: var(--transition-smooth);
+      font-size: 0.9rem;
+    }
+
+    .toast.active {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* -----------------------------------------
+       ANIMATIONS
+    ----------------------------------------- */
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* -----------------------------------------
+       FOOTER
+    ----------------------------------------- */
+    footer {
+      border-top: 1px solid var(--border-color);
+      padding: 3rem 2rem;
+      text-align: center;
+      margin-top: 6rem;
+      color: var(--color-text-muted);
+      font-size: 0.9rem;
+    }
+
+    .footer-logo {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      letter-spacing: 0.15em;
+      color: var(--accent-terracotta);
+      margin-bottom: 0.75rem;
+    }
+
+    /* -----------------------------------------
+       PRINT STYLING
+    ----------------------------------------- */
+    @media print {
+      body {
+        background-color: #ffffff;
+        color: #000000;
+        background-image: none;
+      }
+      header, .hero-banner, .search-panel, .guide-actions, footer, .slide-over, .backdrop, .api-warning {
+        display: none !important;
+      }
+      .container {
+        padding: 0;
+        margin: 0;
+        max-width: 100%;
+      }
+      .discovery-layout {
+        display: flex !important;
+        margin-top: 0;
+        gap: 3rem;
+      }
+      .discovery-hero, .attraction-card, .gem-card, .immersive-story-card, .timeline-card, .etiquette-card, .experience-row {
+        box-shadow: none !important;
+        border: 1px solid #000000 !important;
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        page-break-inside: avoid;
+      }
+      .hidden-gems-section, .experiences-wrapper {
+        background-color: #ffffff !important;
+        border: none !important;
+        padding: 0 !important;
+      }
+      .story-text {
+        text-align: justify;
+      }
+      .experience-row {
+        grid-template-columns: 1fr 1fr !important;
+      }
+      h1, h2, h3, h4 {
+        color: #000000 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Backdrop overlay for drawer -->
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="header-container">
+      <div class="logo-container">
+        <i data-lucide="compass" class="logo-icon" style="color: var(--accent-terracotta);"></i>
+        <span class="logo-text">CultureCompass</span>
+      </div>
+      <div class="nav-actions">
+        <button class="btn-icon" id="btn-history" title="Recent Journeys">
+          <i data-lucide="history"></i>
+        </button>
+        <button class="btn-icon" id="btn-settings" title="Configure API Key">
+          <i data-lucide="key-round"></i>
+        </button>
+        <button class="btn-icon" id="btn-theme" title="Toggle Dark/Light Mode">
+          <i data-lucide="sun" id="theme-icon"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Side Drawer: Settings / API Key -->
+  <div class="slide-over" id="settings-drawer" role="dialog" aria-modal="true" aria-labelledby="settings-heading">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <h3 id="settings-heading" style="font-family: var(--font-serif); font-size: 1.5rem;">Configure Guide</h3>
+      <button class="btn-icon" id="close-settings" style="border:none; padding: 0.2rem;" aria-label="Close configuration settings"><i data-lucide="x"></i></button>
+    </div>
+    
+    <div class="form-group" style="margin-top: 1rem;">
+      <label for="api-key-input" class="form-label"><i data-lucide="key"></i> Groq API Key</label>
+      <input type="password" id="api-key-input" class="input-text" style="padding-left: 1rem;" placeholder="gsk_...">
+      
+      <!-- Collapsible Help Toggle -->
+      <div style="margin-top: 0.5rem;">
+        <button type="button" id="btn-help-toggle" style="background: none; border: none; padding: 0; font-size: 0.8rem; font-weight: 600; color: var(--accent-terracotta); cursor: pointer; display: flex; align-items: center; gap: 0.25rem;" aria-expanded="false" aria-controls="key-help-panel">
+          <i data-lucide="help-circle" style="width: 14px; height: 14px;"></i> How do I get a key?
+        </button>
+        
+        <!-- Collapsible Help Content -->
+        <div id="key-help-panel" style="display: none; margin-top: 0.5rem; padding: 0.75rem; background-color: var(--accent-terracotta-light); border-left: 3px solid var(--accent-terracotta); border-radius: 4px; font-size: 0.8rem; line-height: 1.4; color: var(--color-text);">
+          Need a key? Get one free in ~30 seconds at <a href="https://console.groq.com" target="_blank" style="text-decoration: underline; font-weight: 600; color: var(--accent-terracotta);">console.groq.com</a> — no credit card required. Click 'Create API Key', copy it, and paste it here.
+        </div>
+      </div>
+
+      <p style="font-size: 0.75rem; color: var(--color-text-muted); margin-top: 0.5rem;">
+        Saved locally in this session only. Your key is sent directly to the Groq API endpoint.
+      </p>
+      <button class="btn-secondary" id="btn-save-key" style="margin-top: 0.5rem; justify-content: center;">
+        <i data-lucide="save"></i> Save for Session
+      </button>
+    </div>
+  </div>
+
+  <!-- Side Drawer: Recent Journeys -->
+  <div class="slide-over" id="history-drawer" role="dialog" aria-modal="true" aria-labelledby="history-heading">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+      <h3 id="history-heading" style="font-family: var(--font-serif); font-size: 1.5rem;">Recent Expeditions</h3>
+      <button class="btn-icon" id="close-history" style="border:none; padding: 0.2rem;" aria-label="Close recent expeditions"><i data-lucide="x"></i></button>
+    </div>
+    <div class="history-list" id="history-items-container">
+      <!-- Dynamic history items loaded here -->
+    </div>
+  </div>
+
+  <!-- Hero Cover Page Banner -->
+  <section class="hero-banner">
+    <img src="./culture_compass_cover.jpg" alt="CultureCompass Cover" class="hero-bg" id="hero-cover-img" onerror="this.style.display='none';">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <span class="hero-badge">Curated Journeys</span>
+      <h1 class="hero-title">Discover the Soul of Your Next Destination</h1>
+      <p class="hero-subtitle">Bespoke local insights, hidden gems, and cultural essays compiled uniquely for you.</p>
+    </div>
+  </section>
+
+  <!-- Main Config & Content Container -->
+  <main class="container">
+    
+    <!-- API Warning banner if key is not configured -->
+    <div class="api-warning" id="api-key-warning">
+      <i data-lucide="alert-triangle" class="api-warning-icon"></i>
+      <span>An API key is required to generate custom guides. Get one from the <a href="https://console.groq.com" target="_blank" style="text-decoration: underline; color: var(--accent-gold);">Groq Console</a>.</span>
+      <button class="api-warning-action" id="btn-warn-setup">Configure Key</button>
+    </div>
+
+    <!-- Interactive Travel Journal Config Panel -->
+    <section class="search-panel">
+      <form id="config-form" onsubmit="event.preventDefault();">
+        <div class="form-grid">
+          
+          <!-- Left side primary details -->
+          <div>
+            <div class="form-group">
+              <label for="destination" class="form-label">
+                <i data-lucide="map-pin"></i> Where shall we explore?
+              </label>
+              <div class="text-input-wrapper">
+                <i data-lucide="search" class="text-input-icon"></i>
+                <input type="text" id="destination" class="input-text" placeholder="e.g. Kyoto, Oaxaca, Reykjavik, Chefchaouen" required>
+              </div>
+            </div>
+
+            <fieldset class="form-group" style="margin-top: 2rem; border: none; padding: 0; margin: 0;">
+              <legend class="form-label" style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; border: none; font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent-terracotta); float: left; width: 100%;">
+                <i data-lucide="compass"></i> Select Cultural Interests
+              </legend>
+              <div class="interests-grid">
+                
+                <label class="interest-pill">
+                  <input type="checkbox" name="interests" value="History & Heritage" checked>
+                  <span class="pill-content">
+                    <i data-lucide="library"></i> History & Heritage
+                  </span>
+                </label>
+
+                <label class="interest-pill">
+                  <input type="checkbox" name="interests" value="Food & Cuisine" checked>
+                  <span class="pill-content">
+                    <i data-lucide="utensils"></i> Food & Cuisine
+                  </span>
+                </label>
+
+                <label class="interest-pill">
+                  <input type="checkbox" name="interests" value="Art & Design">
+                  <span class="pill-content">
+                    <i data-lucide="palette"></i> Art & Design
+                  </span>
+                </label>
+
+                <label class="interest-pill">
+                  <input type="checkbox" name="interests" value="Nightlife & Music">
+                  <span class="pill-content">
+                    <i data-lucide="music"></i> Nightlife & Music
+                  </span>
+                </label>
+
+                <label class="interest-pill">
+                  <input type="checkbox" name="interests" value="Nature & Outdoors">
+                  <span class="pill-content">
+                    <i data-lucide="trees"></i> Nature & Outdoors
+                  </span>
+                </label>
+
+                <label class="interest-pill">
+                  <input type="checkbox" name="interests" value="Local Life & Community">
+                  <span class="pill-content">
+                    <i data-lucide="users"></i> Local Life & Community
+                  </span>
+                </label>
+
+              </div>
+            </fieldset>
+          </div>
+
+          <!-- Right side preferences details -->
+          <div style="display:flex; flex-direction:column; justify-content:space-between; gap: 1.5rem;">
+            <div>
+              <div class="form-group">
+                <label for="trip-length" class="form-label">
+                  <i data-lucide="calendar"></i> Duration of Stay
+                </label>
+                <select id="trip-length" class="select-dropdown">
+                  <option value="Day trip">Day trip</option>
+                  <option value="2-3 days" selected>2-3 days</option>
+                  <option value="A week">A week</option>
+                  <option value="Extended stay">Extended stay</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="travel-style" class="form-label">
+                  <i data-lucide="sparkles"></i> Travel Style
+                </label>
+                <select id="travel-style" class="select-dropdown">
+                  <option value="Budget backpacker">Budget backpacker</option>
+                  <option value="Comfortable explorer" selected>Comfortable explorer</option>
+                  <option value="Luxury traveler">Luxury traveler</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+              <button type="submit" class="btn-explore" id="btn-generate">
+                <i data-lucide="map"></i> Unfurl Guide
+              </button>
+              <button type="button" class="btn-secondary" id="btn-sample" style="justify-content: center; width: 100%; border-color: var(--accent-indigo); color: var(--accent-indigo);">
+                <i data-lucide="eye"></i> View Sample Journey
+              </button>
+              <p style="font-size: 0.7rem; color: var(--color-text-muted); text-align: center; margin-top: -0.25rem;">
+                See a sample output &mdash; no API key needed.
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </form>
+    </section>
+
+    <!-- Error message display -->
+    <section class="error-container" id="error-box" role="alert" aria-live="polite">
+      <div class="error-title">Exploration Halted</div>
+      <div class="error-desc" id="error-message">Unable to fetch cultural insights. Please check your network or key.</div>
+      <button class="btn-secondary" id="btn-retry" style="border-color: #f5c2c2;"><i data-lucide="refresh-cw"></i> Retry Search</button>
+    </section>
+
+    <!-- Loading State Screen -->
+    <section class="loading-overlay" id="loading-box" aria-live="polite">
+      <div class="compass-spinner">
+        <div class="compass-needle" id="needle"></div>
+      </div>
+      <div class="loading-message" id="load-text">Preparing your expedition...</div>
+      <div class="loading-subtext">Compiling archives, local maps, and culinary logs.</div>
+    </section>
+
+    <!-- Content Discovery Cards Display -->
+    <section class="discovery-layout" id="guide-output">
+      
+      <!-- Action buttons -->
+      <div class="guide-actions">
+        <button class="btn-secondary" id="btn-share"><i data-lucide="share-2"></i> Share Link</button>
+        <button class="btn-secondary" id="btn-print"><i data-lucide="printer"></i> Print Guide</button>
+      </div>
+
+      <!-- Segment 1: Hero and Summary -->
+      <div class="discovery-hero">
+        <div class="dest-badge">
+          <i data-lucide="map-pin"></i> <span id="out-dest-badge">Destination Guide</span>
+        </div>
+        <h2 id="out-dest-title" style="font-size: 3rem; margin-bottom: 1rem; font-family: var(--font-serif);">Kyoto</h2>
+        <p id="out-dest-summary" class="dest-summary">Loading Summary...</p>
+      </div>
+
+      <!-- Segment 2: Must-See Attractions -->
+      <div>
+        <h3 class="section-title"><i data-lucide="compass"></i> The Pillars of Heritage</h3>
+        <div class="attractions-grid" id="out-attractions">
+          <!-- Must-See attractions render here -->
+        </div>
+      </div>
+
+      <!-- Segment 3: Hidden Gems (Olive Green Styling) -->
+      <div class="hidden-gems-section">
+        <h3 class="section-title hidden-gems-title"><i data-lucide="eye-off"></i> Whispers from the Locals</h3>
+        <div class="gems-grid" id="out-gems">
+          <!-- Hidden gems render here -->
+        </div>
+      </div>
+
+      <!-- Segment 4: Immersive Story (Editorial Block) -->
+      <div class="immersive-story-card">
+        <div class="story-content-wrapper">
+          <div class="story-section-title">A Cultural Vignette</div>
+          <p id="out-story" class="story-text">
+            Loading local narrative...
+          </p>
+        </div>
+      </div>
+
+      <!-- Segment 5: Local Events Timeline -->
+      <div class="events-section">
+        <h3 class="section-title"><i data-lucide="calendar"></i> Cultural Rhythm</h3>
+        <div class="timeline" id="out-events">
+          <!-- Events render here -->
+        </div>
+      </div>
+
+      <!-- Segment 6: Cultural Etiquette -->
+      <div>
+        <h3 class="section-title"><i data-lucide="book-open"></i> The Local Code</h3>
+        <div class="etiquette-grid" id="out-etiquette">
+          <!-- Etiquette cards render here -->
+        </div>
+      </div>
+
+      <!-- Segment 7: Authentic Experiences -->
+      <div class="experiences-wrapper">
+        <h3 class="section-title experiences-title"><i data-lucide="heart"></i> Beyond the Lens</h3>
+        <div class="experiences-list" id="out-experiences">
+          <!-- Authentic experiences render here -->
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Toast for copying link -->
+  <div class="toast" id="toast" aria-live="polite">
+    <i data-lucide="check-circle-2"></i>
+    <span id="toast-text">Link copied to clipboard!</span>
+  </div>
+
+  <footer>
+    <div class="footer-logo">CultureCompass</div>
+    <p style="margin-bottom: 0.5rem; font-style: italic;">"Not all those who wander are lost, but those who ask are welcome."</p>
+    <p style="font-size: 0.8rem;">Powered by Groq &amp; Llama 3.3. &copy; 2026 CultureCompass.</p>
+  </footer>
+
+  <script>
+    /* -----------------------------------------
+       STATE & CONSTANTS
+    ----------------------------------------- */
+    const STATE = {
+      apiKey: '',
+      currentGuide: null,
+      history: JSON.parse(localStorage.getItem('cc_history')) || [],
+      theme: localStorage.getItem('cc_theme') || 'light'
+    };
+
+    const LOADING_QUOTES = [
+      "Consulting archives of local historians...",
+      "Mapping secret alleys and sanctuary coordinates...",
+      "Translating community seasonal recipes...",
+      "Weaving cultural timelines and celebrations...",
+      "Translating local vernacular and greetings...",
+      "Structuring architectural insights and routes...",
+      "Polishing the final narrative vignette..."
+    ];
+
+    const SAMPLE_JOURNEY = {
+      "destinationSummary": "Kyoto, the ancient imperial capital of Japan, is a serene sanctuary where whispers of history float through quiet bamboo forests, vermilion shrine arches, and weathered wooden temples. Here, traditional tea ceremonies and geisha culture blend seamlessly into the quiet rhythm of modern Japanese daily life.",
+      "mustSeeAttractions": [
+        {
+          "name": "Fushimi Inari Taisha",
+          "why": "Dedicated to the Shinto god of rice and agriculture, this iconic shrine features a mesmerizing mountain pathway framed by over ten thousand vibrant torii gates.",
+          "insiderTip": "Begin your ascent at dawn or shortly before sunset to bypass the tourist crowds and witness the sunlight filtering dramatically through the vermilion pillars."
+        },
+        {
+          "name": "Kinkaku-ji (The Golden Pavilion)",
+          "why": "A stunning Zen temple whose top two floors are completely covered in brilliant gold leaf, reflecting elegantly over the surrounding Mirror Pond.",
+          "insiderTip": "Visit on a bright morning when the angle of the sun maximizes the golden reflection, and walk slowly through the rear stroll gardens."
+        }
+      ],
+      "hiddenGems": [
+        {
+          "name": "Gio-ji Temple",
+          "why": "A tiny, secluded moss-covered temple in the Arashiyama district, famous for its emerald moss garden and quiet bamboo grove.",
+          "howToFind": "Follow the narrow path north from Saga-Toriimoto Preserved Street. It is hidden behind thatched-roof cottages."
+        },
+        {
+          "name": "Honen-in Temple",
+          "why": "A rustic temple hidden in the Higashiyama hills, featuring a moss-covered thatch gate, raked sand mounds, and a tranquil pond.",
+          "howToFind": "Just a short walk from the Philosopher's Path, follow the stone markers pointing eastward into the dense forest canopy."
+        }
+      ],
+      "immersiveStory": "As the afternoon light dims over Gion, a soft breeze rustles the wooden lattice screens of Shirakawa Canal. A lone geiko glides silently across the stone bridge, her silk kimono whispering against the cool air. The distant sound of a bamboo flute floats from a tea house, carrying a melody unchanged for four hundred years, reminding us that in Kyoto, time does not pass—it simply circles back.",
+      "localEvents": [
+        {
+          "event": "Gion Matsuri",
+          "when": "Entire month of July",
+          "whyItMatters": "One of Japan's most famous festivals, featuring grand parade floats (Yamaboko), traditional music, and vibrant evening street markets celebrating local folklore."
+        },
+        {
+          "event": "Hanami (Cherry Blossom Viewing)",
+          "when": "Late March to Early April",
+          "whyItMatters": "The city transforms into a pink-hued dreamscape, drawing locals to sit under weeping cherry branches and reflect on the fleeting beauty of nature."
+        }
+      ],
+      "culturalEtiquette": [
+        {
+          "tip": "Remove Shoes Indoors",
+          "reason": "Slipping off your footwear at temples, traditional ryokan, and homes prevents transferring outdoor dirt to delicate tatami straw mats."
+        },
+        {
+          "tip": "Bow Respectfully",
+          "reason": "Bowing is the primary form of greeting, thanking, and apologizing. Match the depth of your bow to the level of respect you wish to convey."
+        }
+      ],
+      "authenticExperiences": [
+        {
+          "experience": "Chado (The Way of Tea) Workshop",
+          "howToEngage": "Book a session with a historic Machiya townhouse. Focus on the host's deliberate movements and savor the powdered matcha tea."
+        },
+        {
+          "experience": "Zazen Meditation at Daitoku-ji",
+          "howToEngage": "Join a temple morning session, follow the breathing patterns instructed by the Zen monk, and observe the serene dry landscape garden."
+        }
+      ]
+    };
+
+    /* -----------------------------------------
+       DOM ELEMENTS
+    ----------------------------------------- */
+    const el = {
+      themeBtn: document.getElementById('btn-theme'),
+      themeIcon: document.getElementById('theme-icon'),
+      settingsBtn: document.getElementById('btn-settings'),
+      closeSettings: document.getElementById('close-settings'),
+      historyBtn: document.getElementById('btn-history'),
+      closeHistory: document.getElementById('close-history'),
+      settingsDrawer: document.getElementById('settings-drawer'),
+      historyDrawer: document.getElementById('history-drawer'),
+      backdrop: document.getElementById('backdrop'),
+      apiKeyInput: document.getElementById('api-key-input'),
+      saveKeyBtn: document.getElementById('btn-save-key'),
+      apiKeyWarning: document.getElementById('api-key-warning'),
+      warnSetupBtn: document.getElementById('btn-warn-setup'),
+      
+      form: document.getElementById('config-form'),
+      destinationInput: document.getElementById('destination'),
+      tripLengthSelect: document.getElementById('trip-length'),
+      travelStyleSelect: document.getElementById('travel-style'),
+      generateBtn: document.getElementById('btn-generate'),
+      sampleBtn: document.getElementById('btn-sample'),
+      
+      loadingBox: document.getElementById('loading-box'),
+      loadText: document.getElementById('load-text'),
+      errorBox: document.getElementById('error-box'),
+      errorTitle: document.getElementById('error-box').querySelector('.error-title'),
+      errorMessage: document.getElementById('error-message'),
+      retryBtn: document.getElementById('btn-retry'),
+      
+      guideOutput: document.getElementById('guide-output'),
+      outDestBadge: document.getElementById('out-dest-badge'),
+      outDestTitle: document.getElementById('out-dest-title'),
+      outDestSummary: document.getElementById('out-dest-summary'),
+      outAttractions: document.getElementById('out-attractions'),
+      outGems: document.getElementById('out-gems'),
+      outStory: document.getElementById('out-story'),
+      outEvents: document.getElementById('out-events'),
+      outEtiquette: document.getElementById('out-etiquette'),
+      outExperiences: document.getElementById('out-experiences'),
+      
+      shareBtn: document.getElementById('btn-share'),
+      printBtn: document.getElementById('btn-print'),
+      toast: document.getElementById('toast'),
+      toastText: document.getElementById('toast-text'),
+      historyContainer: document.getElementById('history-items-container')
+    };
+
+    // === Initialize Application ===
+    function init() {
+      // 1. Theme Configuration
+      setTheme(STATE.theme);
+      
+      // 2. Load API Key state
+      if (STATE.apiKey) {
+        el.apiKeyInput.value = STATE.apiKey;
+        el.apiKeyWarning.style.display = 'none';
+      } else {
+        el.apiKeyWarning.style.display = 'flex';
+      }
+
+      // 3. Render recent journeys
+      renderHistory();
+
+      // 4. Initialize Lucide Icons
+      lucide.createIcons();
+
+      // 5. Query parameters extraction (Shareable link setup)
+      handleQueryParams();
+
+      // 6. Bind Event Listeners
+      bindEvents();
+    }
+
+    // === Theme Management ===
+    function setTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      STATE.theme = theme;
+      localStorage.setItem('cc_theme', theme);
+      if (theme === 'dark') {
+        el.themeIcon.setAttribute('data-lucide', 'moon');
+      } else {
+        el.themeIcon.setAttribute('data-lucide', 'sun');
+      }
+      lucide.createIcons();
+    }
+
+    // === Event Listeners Binding ===
+    function bindEvents() {
+      // Theme toggling
+      el.themeBtn.addEventListener('click', () => {
+        const nextTheme = STATE.theme === 'light' ? 'dark' : 'light';
+        setTheme(nextTheme);
+      });
+
+      // Settings Side Drawer toggle
+      el.settingsBtn.addEventListener('click', () => toggleDrawer('settings', true));
+      el.closeSettings.addEventListener('click', () => toggleDrawer('settings', false));
+      el.warnSetupBtn.addEventListener('click', () => toggleDrawer('settings', true));
+
+      // Help panel toggle
+      const helpToggle = document.getElementById('btn-help-toggle');
+      const helpPanel = document.getElementById('key-help-panel');
+      if (helpToggle && helpPanel) {
+        helpToggle.addEventListener('click', () => {
+          const isExpanded = helpToggle.getAttribute('aria-expanded') === 'true';
+          helpToggle.setAttribute('aria-expanded', !isExpanded);
+          helpPanel.style.display = isExpanded ? 'none' : 'block';
+        });
+      }
+
+      // Sample journey trigger
+      if (el.sampleBtn) {
+        el.sampleBtn.addEventListener('click', () => {
+          // Pre-populate form inputs for Kyoto
+          el.destinationInput.value = "Kyoto, Japan";
+          
+          // Pre-select interests
+          const sampleInterests = ["History & Heritage", "Food & Cuisine", "Art & Design"];
+          document.querySelectorAll('input[name="interests"]').forEach(cb => {
+            cb.checked = sampleInterests.includes(cb.value);
+          });
+          
+          el.tripLengthSelect.value = "2-3 days";
+          el.travelStyleSelect.value = "Comfortable explorer";
+          
+          // Clear error states if visible
+          el.errorBox.style.display = 'none';
+          
+          // Render sample guide
+          renderGuide("Kyoto, Japan (Sample Journey)", SAMPLE_JOURNEY);
+          
+          showToast("Loaded sample Kyoto journey output!");
+        });
+      }
+
+      // History Side Drawer toggle
+      el.historyBtn.addEventListener('click', () => toggleDrawer('history', true));
+      el.closeHistory.addEventListener('click', () => toggleDrawer('history', false));
+
+      // Close drawers on backdrop click
+      el.backdrop.addEventListener('click', () => {
+        toggleDrawer('settings', false);
+        toggleDrawer('history', false);
+      });
+
+      // Save key trigger
+      el.saveKeyBtn.addEventListener('click', () => {
+        const val = el.apiKeyInput.value.trim();
+        if (val) {
+          STATE.apiKey = val;
+          el.apiKeyWarning.style.display = 'none';
+          showToast('API Key saved in memory!');
+          toggleDrawer('settings', false);
+        } else {
+          STATE.apiKey = '';
+          el.apiKeyWarning.style.display = 'flex';
+          showToast('API Key removed from memory.');
+        }
+      });
+
+      // Form submission
+      el.form.addEventListener('submit', () => {
+        generateGuide();
+      });
+
+      // Retry handler
+      el.retryBtn.addEventListener('click', () => {
+        el.errorBox.style.display = 'none';
+        generateGuide();
+      });
+
+      // Share configuration handler
+      el.shareBtn.addEventListener('click', () => {
+        if (!STATE.currentGuide) return;
+        const config = getFormConfiguration();
+        const url = new URL(window.location.href);
+        url.searchParams.set('dest', config.destination);
+        url.searchParams.set('interests', config.interests.join(','));
+        url.searchParams.set('length', config.tripLength);
+        url.searchParams.set('style', config.travelStyle);
+        
+        navigator.clipboard.writeText(url.toString()).then(() => {
+          showToast('Share link copied to clipboard!');
+        });
+      });
+
+      // Print/PDF Handler
+      el.printBtn.addEventListener('click', () => {
+        window.print();
+      });
+    }
+
+    // === UI Drawer Controls ===
+    function toggleDrawer(type, show) {
+      if (show) {
+        el.backdrop.classList.add('active');
+        if (type === 'settings') {
+          el.settingsDrawer.classList.add('active');
+          el.historyDrawer.classList.remove('active');
+        } else {
+          el.historyDrawer.classList.add('active');
+          el.settingsDrawer.classList.remove('active');
+        }
+      } else {
+        el.backdrop.classList.remove('active');
+        el.settingsDrawer.classList.remove('active');
+        el.historyDrawer.classList.remove('active');
+      }
+    }
+
+    // === Toast Notification Alerts ===
+    function showToast(msg) {
+      document.getElementById('toast-text').innerText = msg;
+      el.toast.classList.add('active');
+      setTimeout(() => {
+        el.toast.classList.remove('active');
+      }, 3500);
+    }
+
+    // === Form Input Extraction ===
+    function getFormConfiguration() {
+      const interests = [];
+      document.querySelectorAll('input[name="interests"]:checked').forEach(cb => {
+        interests.push(cb.value);
+      });
+      return {
+        destination: el.destinationInput.value.trim(),
+        interests: interests,
+        tripLength: el.tripLengthSelect.value,
+        travelStyle: el.travelStyleSelect.value
+      };
+    }
+
+    // === Query Parameter Processing ===
+    function handleQueryParams() {
+      const params = new URLSearchParams(window.location.search);
+      const dest = params.get('dest');
+      if (dest) {
+        el.destinationInput.value = dest;
+        
+        const interests = params.get('interests');
+        if (interests) {
+          const intList = interests.split(',');
+          document.querySelectorAll('input[name="interests"]').forEach(cb => {
+            cb.checked = intList.includes(cb.value);
+          });
+        }
+        
+        const length = params.get('length');
+        if (length) el.tripLengthSelect.value = length;
+        
+        const style = params.get('style');
+        if (style) el.travelStyleSelect.value = style;
+
+        showToast('Shared configuration loaded!');
+        
+        // Auto-generate if key is already saved
+        if (STATE.apiKey) {
+          setTimeout(() => generateGuide(), 500);
+        }
+      }
+    }
+
+    // === Error UI Helper ===
+    function showErrorState(title, message) {
+      el.guideOutput.style.display = 'none';
+      el.loadingBox.style.display = 'none';
+      el.errorTitle.innerText = title;
+      el.errorMessage.innerText = message;
+      el.errorBox.style.display = 'block';
+      el.errorBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // === Groq API Query Orchestration ===
+    async function generateGuide() {
+      const config = getFormConfiguration();
+
+      if (!config.destination) {
+        showErrorState("Destination Missing", "Please enter a valid destination city or region to begin the discovery.");
+        return;
+      }
+
+      if (!STATE.apiKey) {
+        showErrorState("Groq API Key Required", "An API key is necessary to generate your travel guide. Please open settings and configure your key.");
+        toggleDrawer('settings', true);
+        return;
+      }
+
+      // Hide layout & error elements, show loading
+      el.guideOutput.style.display = 'none';
+      el.errorBox.style.display = 'none';
+      el.loadingBox.style.display = 'block';
+
+      // Start loading texts rotation
+      let quoteIndex = 0;
+      el.loadText.innerText = LOADING_QUOTES[0];
+      const quoteInterval = setInterval(() => {
+        quoteIndex = (quoteIndex + 1) % LOADING_QUOTES.length;
+        el.loadText.style.opacity = 0;
+        setTimeout(() => {
+          el.loadText.innerText = LOADING_QUOTES[quoteIndex];
+          el.loadText.style.opacity = 1;
+        }, 300);
+      }, 3500);
+
+      try {
+        const promptText = `
+You are an expert cultural guide, travel writer, and local friend. Create a highly evocative, literary cultural discovery guide for the destination: "${config.destination}".
+
+Traveler context:
+- Primary Interests: ${config.interests.length > 0 ? config.interests.join(', ') : 'General culture, food, and history'}
+- Length of Trip: ${config.tripLength}
+- Travel Budget/Style: ${config.travelStyle}
+
+Please tailor all elements in your response specifically to these interests and styles. If they prefer Budget travel, mention options that cost little or nothing. For luxury, focus on highly refined, exclusive experiences. Ensure the volume and pacing of suggestions match the length of stay: "${config.tripLength}".
+
+Return ONLY valid JSON matching this exact schema:
+{
+  "destinationSummary": "An evocative 2-3 sentence introduction to the destination's character.",
+  "mustSeeAttractions": [
+    { 
+      "name": "Name of the attraction", 
+      "why": "Why this attraction matters culturally or historically", 
+      "insiderTip": "A specific local secret or tip for visiting" 
+    }
+  ],
+  "hiddenGems": [
+    { 
+      "name": "Name of the hidden gem", 
+      "description": "Vivid description of what makes it a local secret", 
+      "howToFind": "Instructions or hints on how to access it" 
+    }
+  ],
+  "immersiveStory": "A short narrative vignette (150-200 words) bringing a moment in the destination's history or daily life to life.",
+  "localEvents": [
+    { 
+      "event": "Name of the event or festival", 
+      "when": "When it happens (season, month, or time)", 
+      "whyItMatters": "Its cultural significance" 
+    }
+  ],
+  "culturalEtiquette": [
+    { 
+      "tip": "A specific cultural etiquette rule or polite custom", 
+      "reason": "The cultural explanation behind it" 
+    }
+  ],
+  "authenticExperiences": [
+    { 
+      "experience": "A respectful way to engage with the culture instead of just observing", 
+      "howToEngage": "Vivid, action-based guidance on how to participate respectfully" 
+    }
+  ]
+}
+
+Ensure the response contains no conversational text outside of this JSON object.
+`;
+
+        const url = `https://api.groq.com/openai/v1/chat/completions`;
+        
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${STATE.apiKey}`
+          },
+          body: JSON.stringify({
+            model: "llama-3.3-70b-versatile",
+            messages: [
+              {
+                role: "user",
+                content: promptText
+              }
+            ],
+            response_format: { type: "json_object" }
+          })
+        });
+
+        clearInterval(quoteInterval);
+
+        if (!response.ok) {
+          if (response.status === 401 || response.status === 403) {
+            throw new Error("Invalid API key. Please verify your Groq API key in the settings.");
+          }
+          throw new Error(`Groq API Request failed with status ${response.status}`);
+        }
+
+        const data = await response.json();
+        
+        if (!data.choices || data.choices.length === 0 || !data.choices[0].message || !data.choices[0].message.content) {
+          throw new Error("Received empty content from Groq. Please try again.");
+        }
+
+        let rawText = data.choices[0].message.content.trim();
+        // Defensive check: strip potential markdown code blocks if the API returns them
+        if (rawText.startsWith("```")) {
+          rawText = rawText.replace(/^```(?:json)?/, "").replace(/```$/, "").trim();
+        }
+
+        let parsedGuide;
+        try {
+          parsedGuide = JSON.parse(rawText);
+        } catch (jsonErr) {
+          throw new Error("MALFORMED_JSON_RESPONSE");
+        }
+
+        // Render guide UI
+        renderGuide(config.destination, parsedGuide);
+
+        // Store to history
+        saveToHistory(config.destination, config, parsedGuide);
+
+      } catch (err) {
+        // Redact any occurrences of API key from the logged error / error message
+        let cleanMsg = err.message || "An unexpected error occurred during exploration.";
+        if (STATE.apiKey) {
+          cleanMsg = cleanMsg.replaceAll(STATE.apiKey, "[REDACTED_API_KEY]");
+        }
+
+        let title = "Exploration Halted";
+        let desc = cleanMsg;
+
+        if (err.message === "MALFORMED_JSON_RESPONSE") {
+          title = "Response Parsing Failed";
+          desc = "The AI model returned text that could not be parsed as a valid travel guide JSON. Please try submitting again to get a clean layout.";
+        } else if (err instanceof TypeError || err.message.includes("failed to fetch") || err.message.includes("NetworkError")) {
+          title = "Connection Failure";
+          desc = "We were unable to connect to the Groq server. Please verify your internet connection, API endpoint availability, or check if your API key console has restrictions.";
+        } else if (err.message.includes("API Request failed with status")) {
+          title = "API Query Error";
+          desc = `The server returned an error during compilation. (${cleanMsg}). Ensure your Groq API key is valid and has not expired.`;
+        }
+
+        console.error("An error occurred during guide generation. Check request/response logs in the network tab.");
+        clearInterval(quoteInterval);
+        el.loadingBox.style.display = 'none';
+        el.errorTitle.innerText = title;
+        el.errorMessage.innerText = desc;
+        el.errorBox.style.display = 'block';
+      } finally {
+        el.loadingBox.style.display = 'none';
+      }
+    }
+
+    // === Guide Presentation Rendering ===
+    function renderGuide(destName, data) {
+      STATE.currentGuide = data;
+
+      // Update badge and title
+      el.outDestBadge.innerHTML = `<i data-lucide="map-pin"></i> Personal Journey`;
+      el.outDestTitle.innerText = destName;
+      el.outDestSummary.innerText = data.destinationSummary;
+
+      // 1. Must-See Attractions
+      el.outAttractions.innerHTML = '';
+      if (!data.mustSeeAttractions || data.mustSeeAttractions.length === 0) {
+        el.outAttractions.innerHTML = `
+          <div class="empty-section-fallback" style="grid-column: 1/-1; text-align: center; padding: 2.5rem; border: 1px dashed var(--border-color); border-radius: var(--border-radius); color: var(--color-text-muted); background-color: var(--card-bg);">
+            <i data-lucide="compass" style="margin-bottom: 0.5rem; color: var(--accent-terracotta); width: 32px; height: 32px;"></i>
+            <p style="font-weight: 500;">No primary attractions compiled. Try adding more general interests to your search profile.</p>
+          </div>
+        `;
+      } else {
+        data.mustSeeAttractions.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'attraction-card';
+          card.innerHTML = `
+            <h4 class="card-title">${item.name}</h4>
+            <p class="card-body">${item.why}</p>
+            <div class="insider-tip">
+              <div class="insider-tip-title"><i data-lucide="sparkles"></i> Insider Tip</div>
+              <p>${item.insiderTip}</p>
+            </div>
+          `;
+          el.outAttractions.appendChild(card);
+        });
+      }
+
+      // 2. Hidden Gems
+      el.outGems.innerHTML = '';
+      if (!data.hiddenGems || data.hiddenGems.length === 0) {
+        el.outGems.innerHTML = `
+          <div class="empty-section-fallback" style="grid-column: 1/-1; text-align: center; padding: 2.5rem; border: 1px dashed var(--border-color); border-radius: var(--border-radius); color: var(--color-text-muted); background-color: var(--card-bg);">
+            <i data-lucide="eye-off" style="margin-bottom: 0.5rem; color: var(--accent-olive); width: 32px; height: 32px;"></i>
+            <p style="font-weight: 500;">No secret gems returned. The locals are keeping their quiet refuges close to their chest today.</p>
+          </div>
+        `;
+      } else {
+        data.hiddenGems.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'gem-card';
+          card.innerHTML = `
+            <h4 class="gem-card-title"><i data-lucide="eye-off"></i> ${item.name}</h4>
+            <p class="card-body">${item.description}</p>
+            <div class="gem-find-box">
+              <div class="gem-find-title"><i data-lucide="map"></i> How to discover</div>
+              <p>${item.howToFind}</p>
+            </div>
+          `;
+          el.outGems.appendChild(card);
+        });
+      }
+
+      // 3. Immersive Story
+      el.outStory.innerText = data.immersiveStory || "No immersive vignette is available for this journey.";
+
+      // 4. Local Events
+      el.outEvents.innerHTML = '';
+      if (!data.localEvents || data.localEvents.length === 0) {
+        el.outEvents.innerHTML = `
+          <div class="empty-section-fallback" style="text-align: center; padding: 2.5rem; border: 1px dashed var(--border-color); border-radius: var(--border-radius); color: var(--color-text-muted); background-color: var(--card-bg);">
+            <i data-lucide="calendar" style="margin-bottom: 0.5rem; color: var(--accent-gold); width: 32px; height: 32px;"></i>
+            <p style="font-weight: 500;">No specific seasonal events or celebrations are recorded for your trip timeline.</p>
+          </div>
+        `;
+      } else {
+        data.localEvents.forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'timeline-item';
+          div.innerHTML = `
+            <div class="timeline-dot"></div>
+            <div class="timeline-card">
+              <span class="timeline-when"><i data-lucide="calendar"></i> ${item.when}</span>
+              <h4 class="timeline-title">${item.event}</h4>
+              <p class="timeline-why">${item.whyItMatters}</p>
+            </div>
+          `;
+          el.outEvents.appendChild(div);
+        });
+      }
+
+      // 5. Cultural Etiquette
+      el.outEtiquette.innerHTML = '';
+      if (!data.culturalEtiquette || data.culturalEtiquette.length === 0) {
+        el.outEtiquette.innerHTML = `
+          <div class="empty-section-fallback" style="grid-column: 1/-1; text-align: center; padding: 2.5rem; border: 1px dashed var(--border-color); border-radius: var(--border-radius); color: var(--color-text-muted); background-color: var(--card-bg);">
+            <i data-lucide="book-open" style="margin-bottom: 0.5rem; color: var(--accent-gold); width: 32px; height: 32px;"></i>
+            <p style="font-weight: 500;">No custom etiquette rules flagged. Walk with general respect and a warm smile.</p>
+          </div>
+        `;
+      } else {
+        data.culturalEtiquette.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'etiquette-card';
+          card.innerHTML = `
+            <h4 class="etiquette-tip"><i data-lucide="book-open"></i> ${item.tip}</h4>
+            <p class="etiquette-reason">${item.reason}</p>
+          `;
+          el.outEtiquette.appendChild(card);
+        });
+      }
+
+      // 6. Authentic Experiences
+      el.outExperiences.innerHTML = '';
+      if (!data.authenticExperiences || data.authenticExperiences.length === 0) {
+        el.outExperiences.innerHTML = `
+          <div class="empty-section-fallback" style="text-align: center; padding: 2.5rem; border: 1px dashed var(--border-color); border-radius: var(--border-radius); color: var(--color-text-muted); background-color: var(--card-bg);">
+            <i data-lucide="heart" style="margin-bottom: 0.5rem; color: var(--accent-indigo); width: 32px; height: 32px;"></i>
+            <p style="font-weight: 500;">No immersive experiences returned. Just walking the streets and listening constitutes a fine immersion.</p>
+          </div>
+        `;
+      } else {
+        data.authenticExperiences.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'experience-row';
+          row.innerHTML = `
+            <div class="exp-left">
+              <h4 class="exp-title">${item.experience}</h4>
+            </div>
+            <div>
+              <div class="exp-engage-title"><i data-lucide="smile"></i> How to Engage</div>
+              <p class="exp-engage">${item.howToEngage}</p>
+            </div>
+          `;
+          el.outExperiences.appendChild(row);
+        });
+      }
+
+      // Ensure Lucide icon markup is initialized
+      lucide.createIcons();
+
+      // Show output layout
+      el.guideOutput.style.display = 'flex';
+      
+      // Scroll to guide output view
+      el.guideOutput.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // === History Entry Preservation ===
+    function saveToHistory(dest, config, guideData) {
+      // Avoid duplicate destination name entries in active stack
+      STATE.history = STATE.history.filter(item => item.dest.toLowerCase() !== dest.toLowerCase());
+      
+      STATE.history.unshift({
+        dest: dest,
+        timestamp: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        config: config,
+        guide: guideData
+      });
+
+      // Cap size to 6 historical elements
+      if (STATE.history.length > 6) {
+        STATE.history.pop();
+      }
+
+      localStorage.setItem('cc_history', JSON.stringify(STATE.history));
+      renderHistory();
+    }
+
+    // === History Navigation Display ===
+    function renderHistory() {
+      el.historyContainer.innerHTML = '';
+      
+      if (STATE.history.length === 0) {
+        el.historyContainer.innerHTML = '<div class="history-empty">No recent expeditions found.</div>';
+        return;
+      }
+
+      STATE.history.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = 'history-item';
+        div.innerHTML = `
+          <button class="history-info" onclick="loadHistoryItem(${index})" style="background: none; border: none; text-align: left; padding: 0; font-family: inherit; color: inherit; cursor: pointer; flex-grow: 1;" aria-label="Load guide for ${item.dest}">
+            <span class="history-dest">${item.dest}</span>
+            <span class="history-meta">${item.timestamp} &bull; ${item.config.tripLength}</span>
+          </button>
+          <button class="history-delete" onclick="event.stopPropagation(); deleteHistoryItem(${index})" title="Delete journal entry" aria-label="Delete guide for ${item.dest}">
+            <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i>
+          </button>
+        `;
+        el.historyContainer.appendChild(div);
+      });
+
+      lucide.createIcons();
+    }
+
+    // === History Item Retrieval ===
+    window.loadHistoryItem = function(index) {
+      const item = STATE.history[index];
+      if (!item) return;
+      
+      // Fill Form UI
+      el.destinationInput.value = item.dest;
+      
+      // Fill Checkboxes
+      document.querySelectorAll('input[name="interests"]').forEach(cb => {
+        cb.checked = item.config.interests.includes(cb.value);
+      });
+      
+      el.tripLengthSelect.value = item.config.tripLength;
+      el.travelStyleSelect.value = item.config.travelStyle;
+
+      // Render Guide UI
+      renderGuide(item.dest, item.guide);
+      
+      // Close history drawer
+      toggleDrawer('history', false);
+      showToast(`Loaded expedition: ${item.dest}`);
+    };
+
+    // === History Entry Removal ===
+    window.deleteHistoryItem = function(index) {
+      STATE.history.splice(index, 1);
+      localStorage.setItem('cc_history', JSON.stringify(STATE.history));
+      renderHistory();
+      showToast('Journal entry deleted.');
+    };
+
+    // Run Initialization on DOM Content Loaded
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
