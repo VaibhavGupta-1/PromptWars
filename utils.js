@@ -1,6 +1,15 @@
 /**
  * utils.js
- * Shared utility functions for CultureCompass project and tests.
+ * Shared utility functions for the CultureCompass project and tests.
+ * 
+ * Functions exported:
+ * - escapeHtml(val): Sanitizes HTML characters to protect against XSS injections.
+ * - parseAndValidateJSON(rawText): Strips markdown code fences from JSON text and parses it.
+ * - validateGuideSchema(data): Validates the travel guide schema, falling back to empty arrays where keys are missing.
+ * - validateDestinationInput(dest): Confirms if a destination is a non-empty, valid string.
+ * - getBudgetBadgeClass(spent, budget): Returns the style class name depending on budget margins.
+ * - toggleStateItem(list, item): Helper function to toggle elements inside an array.
+ * - redactApiKey(message, apiKey): Sanitizes messages by replacing API key instances with redactor placeholders.
  */
 
 /**

@@ -1,3 +1,17 @@
+<!--
+CultureCompass — Destination Discovery & Cultural Experiences Challenge
+
+Challenge requirement -> Implementation:
+- Recommend attractions -> mustSeeAttractions rendering section (renderGuide)
+- Uncover hidden gems -> hiddenGems rendering section (renderGuide)
+- Generate immersive storytelling -> immersiveStory narrative block
+- Promote heritage -> culturalEtiquette section
+- Suggest local events -> localEvents timeline section
+- Connect with authentic cultural experiences -> authenticExperiences section
+
+All content is generated via Groq (llama-3.3-70b-versatile) based on 
+user-specified destination, interests, trip duration, and travel style.
+-->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1993,43 +2007,12 @@
     }
 
     /**
-     * Orchestrates the Groq API request, handles the loading spinner,
-     * redacts potential key leaks on failure, and triggers rendering.
-     * @returns {Promise<void>}
+     * Constructs the structured prompt text to send to the Groq model.
+     * @param {object} config - The travel configuration selections.
+     * @returns {string} - The constructed prompt text.
      */
-    async function generateGuide() {
-      const config = getFormConfiguration();
-
-      if (!validateDestinationInput(config.destination)) {
-        showErrorState("Destination Missing", "Please enter a valid destination city or region to begin the discovery.");
-        return;
-      }
-
-      if (!STATE.apiKey) {
-        showErrorState("Groq API Key Required", "An API key is necessary to generate your travel guide. Please open settings and configure your key.");
-        toggleDrawer('settings', true);
-        return;
-      }
-
-      // Hide layout & error elements, show loading
-      el.guideOutput.style.display = 'none';
-      el.errorBox.style.display = 'none';
-      el.loadingBox.style.display = 'block';
-
-      // Start loading texts rotation
-      let quoteIndex = 0;
-      el.loadText.innerText = LOADING_QUOTES[0];
-      const quoteInterval = setInterval(() => {
-        quoteIndex = (quoteIndex + 1) % LOADING_QUOTES.length;
-        el.loadText.style.opacity = 0;
-        setTimeout(() => {
-          el.loadText.innerText = LOADING_QUOTES[quoteIndex];
-          el.loadText.style.opacity = 1;
-        }, 300);
-      }, 3500);
-
-      try {
-        const promptText = `
+    function buildPrompt(config) {
+      return `
 You are an expert cultural guide, travel writer, and local friend. Create a highly evocative, literary cultural discovery guide for the destination: "${config.destination}".
 
 Traveler context:
@@ -2080,7 +2063,46 @@ Return ONLY valid JSON matching this exact schema:
 
 Ensure the response contains no conversational text outside of this JSON object.
 `;
+    }
 
+    /**
+     * Orchestrates the Groq API request, handles the loading spinner,
+     * redacts potential key leaks on failure, and triggers rendering.
+     * @returns {Promise<void>}
+     */
+    async function generateGuide() {
+      const config = getFormConfiguration();
+
+      if (!validateDestinationInput(config.destination)) {
+        showErrorState("Destination Missing", "Please enter a valid destination city or region to begin the discovery.");
+        return;
+      }
+
+      if (!STATE.apiKey) {
+        showErrorState("Groq API Key Required", "An API key is necessary to generate your travel guide. Please open settings and configure your key.");
+        toggleDrawer('settings', true);
+        return;
+      }
+
+      // Hide layout & error elements, show loading
+      el.guideOutput.style.display = 'none';
+      el.errorBox.style.display = 'none';
+      el.loadingBox.style.display = 'block';
+
+      // Start loading texts rotation
+      let quoteIndex = 0;
+      el.loadText.innerText = LOADING_QUOTES[0];
+      const quoteInterval = setInterval(() => {
+        quoteIndex = (quoteIndex + 1) % LOADING_QUOTES.length;
+        el.loadText.style.opacity = 0;
+        setTimeout(() => {
+          el.loadText.innerText = LOADING_QUOTES[quoteIndex];
+          el.loadText.style.opacity = 1;
+        }, 300);
+      }, 3500);
+
+      try {
+        const promptText = buildPrompt(config);
         const url = `https://api.groq.com/openai/v1/chat/completions`;
         
         const response = await fetch(url, {
@@ -2156,21 +2178,12 @@ Ensure the response contains no conversational text outside of this JSON object.
     }
 
     /**
-     * Renders the parsed travel guide data to the corresponding UI panels.
-     * @param {string} destName - The name of the destination.
-     * @param {object} data - The validated travel guide data object.
+     * Renders must-see attractions cards.
+     * @param {array} attractions - List of attraction items.
      */
-    function renderGuide(destName, data) {
-      STATE.currentGuide = data;
-
-      // Update badge and title
-      el.outDestBadge.innerHTML = `<i data-lucide="map-pin"></i> Personal Journey`;
-      el.outDestTitle.innerText = destName;
-      el.outDestSummary.innerText = data.destinationSummary;
-
-      // 1. Must-See Attractions
+    function renderAttractions(attractions) {
       el.outAttractions.innerHTML = '';
-      if (!data.mustSeeAttractions || data.mustSeeAttractions.length === 0) {
+      if (!attractions || attractions.length === 0) {
         el.outAttractions.innerHTML = `
           <div class="empty-section-fallback" style="grid-column: 1/-1; text-align: center; padding: 2.5rem; border: 1px dashed var(--border-color); border-radius: var(--border-radius); color: var(--color-text-muted); background-color: var(--card-bg);">
             <i data-lucide="compass" style="margin-bottom: 0.5rem; color: var(--accent-terracotta); width: 32px; height: 32px;"></i>
@@ -2178,7 +2191,7 @@ Ensure the response contains no conversational text outside of this JSON object.
           </div>
         `;
       } else {
-        data.mustSeeAttractions.forEach(item => {
+        attractions.forEach(item => {
           const card = document.createElement('div');
           card.className = 'attraction-card';
           card.innerHTML = `
@@ -2192,10 +2205,15 @@ Ensure the response contains no conversational text outside of this JSON object.
           el.outAttractions.appendChild(card);
         });
       }
+    }
 
-      // 2. Hidden Gems
+    /**
+     * Renders hidden gems cards.
+     * @param {array} gems - List of gem items.
+     */
+    function renderHiddenGems(gems) {
       el.outGems.innerHTML = '';
-      if (!data.hiddenGems || data.hiddenGems.length === 0) {
+      if (!gems || gems.length === 0) {
         el.outGems.innerHTML = `
           <div class="empty-section-fallback" style="grid-column: 1/-1; text-align: center; padding: 2.5rem; border: 1px dashed var(--border-color); border-radius: var(--border-radius); color: var(--color-text-muted); background-color: var(--card-bg);">
             <i data-lucide="eye-off" style="margin-bottom: 0.5rem; color: var(--accent-olive); width: 32px; height: 32px;"></i>
@@ -2203,7 +2221,7 @@ Ensure the response contains no conversational text outside of this JSON object.
           </div>
         `;
       } else {
-        data.hiddenGems.forEach(item => {
+        gems.forEach(item => {
           const card = document.createElement('div');
           card.className = 'gem-card';
           card.innerHTML = `
@@ -2217,13 +2235,15 @@ Ensure the response contains no conversational text outside of this JSON object.
           el.outGems.appendChild(card);
         });
       }
+    }
 
-      // 3. Immersive Story
-      el.outStory.innerText = data.immersiveStory || "No immersive vignette is available for this journey.";
-
-      // 4. Local Events
+    /**
+     * Renders timeline-style local events.
+     * @param {array} events - List of local events.
+     */
+    function renderLocalEvents(events) {
       el.outEvents.innerHTML = '';
-      if (!data.localEvents || data.localEvents.length === 0) {
+      if (!events || events.length === 0) {
         el.outEvents.innerHTML = `
           <div class="empty-section-fallback" style="text-align: center; padding: 2.5rem; border: 1px dashed var(--border-color); border-radius: var(--border-radius); color: var(--color-text-muted); background-color: var(--card-bg);">
             <i data-lucide="calendar" style="margin-bottom: 0.5rem; color: var(--accent-gold); width: 32px; height: 32px;"></i>
@@ -2231,7 +2251,7 @@ Ensure the response contains no conversational text outside of this JSON object.
           </div>
         `;
       } else {
-        data.localEvents.forEach(item => {
+        events.forEach(item => {
           const div = document.createElement('div');
           div.className = 'timeline-item';
           div.innerHTML = `
@@ -2245,10 +2265,15 @@ Ensure the response contains no conversational text outside of this JSON object.
           el.outEvents.appendChild(div);
         });
       }
+    }
 
-      // 5. Cultural Etiquette
+    /**
+     * Renders etiquette tip cards.
+     * @param {array} etiquette - List of cultural etiquette items.
+     */
+    function renderCulturalEtiquette(etiquette) {
       el.outEtiquette.innerHTML = '';
-      if (!data.culturalEtiquette || data.culturalEtiquette.length === 0) {
+      if (!etiquette || etiquette.length === 0) {
         el.outEtiquette.innerHTML = `
           <div class="empty-section-fallback" style="grid-column: 1/-1; text-align: center; padding: 2.5rem; border: 1px dashed var(--border-color); border-radius: var(--border-radius); color: var(--color-text-muted); background-color: var(--card-bg);">
             <i data-lucide="book-open" style="margin-bottom: 0.5rem; color: var(--accent-gold); width: 32px; height: 32px;"></i>
@@ -2256,7 +2281,7 @@ Ensure the response contains no conversational text outside of this JSON object.
           </div>
         `;
       } else {
-        data.culturalEtiquette.forEach(item => {
+        etiquette.forEach(item => {
           const card = document.createElement('div');
           card.className = 'etiquette-card';
           card.innerHTML = `
@@ -2266,10 +2291,15 @@ Ensure the response contains no conversational text outside of this JSON object.
           el.outEtiquette.appendChild(card);
         });
       }
+    }
 
-      // 6. Authentic Experiences
+    /**
+     * Renders authentic immersion experiences rows.
+     * @param {array} experiences - List of immersion items.
+     */
+    function renderAuthenticExperiences(experiences) {
       el.outExperiences.innerHTML = '';
-      if (!data.authenticExperiences || data.authenticExperiences.length === 0) {
+      if (!experiences || experiences.length === 0) {
         el.outExperiences.innerHTML = `
           <div class="empty-section-fallback" style="text-align: center; padding: 2.5rem; border: 1px dashed var(--border-color); border-radius: var(--border-radius); color: var(--color-text-muted); background-color: var(--card-bg);">
             <i data-lucide="heart" style="margin-bottom: 0.5rem; color: var(--accent-indigo); width: 32px; height: 32px;"></i>
@@ -2277,7 +2307,7 @@ Ensure the response contains no conversational text outside of this JSON object.
           </div>
         `;
       } else {
-        data.authenticExperiences.forEach(item => {
+        experiences.forEach(item => {
           const row = document.createElement('div');
           row.className = 'experience-row';
           row.innerHTML = `
@@ -2292,6 +2322,28 @@ Ensure the response contains no conversational text outside of this JSON object.
           el.outExperiences.appendChild(row);
         });
       }
+    }
+
+    /**
+     * Renders the parsed travel guide data to the corresponding UI panels.
+     * @param {string} destName - The name of the destination.
+     * @param {object} data - The validated travel guide data object.
+     */
+    function renderGuide(destName, data) {
+      STATE.currentGuide = data;
+
+      // Update badge and title
+      el.outDestBadge.innerHTML = `<i data-lucide="map-pin"></i> Personal Journey`;
+      el.outDestTitle.innerText = destName;
+      el.outDestSummary.innerText = data.destinationSummary;
+
+      // Render individual sub-sections
+      renderAttractions(data.mustSeeAttractions);
+      renderHiddenGems(data.hiddenGems);
+      el.outStory.innerText = data.immersiveStory || "No immersive vignette is available for this journey.";
+      renderLocalEvents(data.localEvents);
+      renderCulturalEtiquette(data.culturalEtiquette);
+      renderAuthenticExperiences(data.authenticExperiences);
 
       // Ensure Lucide icon markup is initialized
       lucide.createIcons();
@@ -2344,11 +2396,11 @@ Ensure the response contains no conversational text outside of this JSON object.
         const div = document.createElement('div');
         div.className = 'history-item';
         div.innerHTML = `
-          <button class="history-info" onclick="loadHistoryItem(${index})" style="background: none; border: none; text-align: left; padding: 0; font-family: inherit; color: inherit; cursor: pointer; flex-grow: 1;" aria-label="Load guide for ${item.dest}">
-            <span class="history-dest">${item.dest}</span>
+          <button class="history-info" onclick="loadHistoryItem(${index})" style="background: none; border: none; text-align: left; padding: 0; font-family: inherit; color: inherit; cursor: pointer; flex-grow: 1;" aria-label="Load guide for ${escapeHtml(item.dest)}">
+            <span class="history-dest">${escapeHtml(item.dest)}</span>
             <span class="history-meta">${item.timestamp} &bull; ${item.config.tripLength}</span>
           </button>
-          <button class="history-delete" onclick="event.stopPropagation(); deleteHistoryItem(${index})" title="Delete journal entry" aria-label="Delete guide for ${item.dest}">
+          <button class="history-delete" onclick="event.stopPropagation(); deleteHistoryItem(${index})" title="Delete journal entry" aria-label="Delete guide for ${escapeHtml(item.dest)}">
             <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i>
           </button>
         `;
