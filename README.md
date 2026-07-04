@@ -47,3 +47,24 @@ Simply navigate to your deployed GitHub Pages URL to access the live app instant
 3. Paste your Groq API Key and click **Save for Session**.
 4. Type in your destination, select interests, choose trip length, and click **Unfurl Guide** to generate your bespoke itinerary.
 5. Alternatively, click **View Sample Journey** to test the platform instantly with pre-written data.
+
+## Testing
+
+CultureCompass includes a standalone, lightweight test suite to verify the application's pure utility functions and parsing mechanics.
+
+### How to Run Tests
+1. Clone this repository locally.
+2. Open the [tests.html](file:///Users/vaibhavgupta/Developer/PromptWars/tests.html) file directly in your web browser.
+3. The page will immediately run the suite and display a green/red summary dashboard indicating the test outcomes.
+
+### Test Coverage
+The suite covers 10 primary test assertions:
+- **HTML Escaping (`escapeHtml`)**: Verifies correct escaping of `<script>` tags, quotes, non-string parameters, and null/empty variables.
+- **JSON Parsing & Cleaning**: Verifies that Markdown fences (` ```json ` tags) are stripped correctly and that malformed inputs throw clean error responses.
+- **Schema Validation**: Confirms that missing response keys (like a missing `groceryList`) fall back to empty collections and don't break the rendering layout.
+- **Budget Badge Styling**: Validates that budget badge classes are calculated correctly for over, under, or within budget states.
+- **Form Verification**: Confirms that empty or spacing-only destination fields are rejected before calling the API.
+- **State Toggles**: Ensures that list items are correctly added and removed when toggling states (e.g. checkbox options).
+
+### Architecture & Testability
+To enable seamless test execution without duplicating codebase functions, we extracted all pure logic and utility functions out of the main page and into [utils.js](file:///Users/vaibhavgupta/Developer/PromptWars/utils.js). Both the main client app ([index.html](file:///Users/vaibhavgupta/Developer/PromptWars/index.html)) and the testing dashboard ([tests.html](file:///Users/vaibhavgupta/Developer/PromptWars/tests.html)) import this shared module via a standard `<script src>` tag. This guarantees that the exact same production utility code is verified during tests.

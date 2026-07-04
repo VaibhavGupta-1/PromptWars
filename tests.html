@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CultureCompass — Test Suite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  
+  <!-- Import Shared Utilities -->
+  <script src="./utils.js"></script>
+
+  <style>
+    :root {
+      --color-bg: #fbf9f6;
+      --color-text: #2a2725;
+      --color-text-muted: #6e6760;
+      --accent-terracotta: #bd5338;
+      --border-color: #e8e2d9;
+      --color-success: #2e7d32;
+      --color-error: #c62828;
+      --font-serif: "Playfair Display", Georgia, serif;
+      --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+    }
+
+    body {
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 3rem 2rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+      text-align: center;
+      color: var(--accent-terracotta);
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--color-text-muted);
+      margin-bottom: 2rem;
+      font-style: italic;
+    }
+
+    #summary {
+      font-size: 1.5rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 1.5rem;
+      border-radius: 8px;
+      margin-bottom: 2rem;
+      border: 1px solid var(--border-color);
+      transition: all 0.3s ease;
+    }
+
+    .pass-summary {
+      background-color: #e8f5e9;
+      color: var(--color-success);
+      border-color: #c8e6c9 !important;
+    }
+
+    .fail-summary {
+      background-color: #ffebee;
+      color: var(--color-error);
+      border-color: #ffcdd2 !important;
+    }
+
+    .test-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .test-case {
+      background-color: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    }
+
+    .test-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .test-name {
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
+
+    .test-details {
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+    }
+
+    .badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.4rem 0.8rem;
+      border-radius: 4px;
+      letter-spacing: 0.05em;
+    }
+
+    .badge-pass {
+      background-color: #e8f5e9;
+      color: var(--color-success);
+      border: 1px solid #c8e6c9;
+    }
+
+    .badge-fail {
+      background-color: #ffebee;
+      color: var(--color-error);
+      border: 1px solid #ffcdd2;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>CultureCompass Test Suite</h1>
+  <p class="subtitle">Unit test verification dashboard for shared modules & utility pipelines.</p>
+
+  <div id="summary">Running tests...</div>
+
+  <div class="test-list" id="test-list">
+    <!-- Dynamic test cases will be appended here -->
+  </div>
+
+  <script>
+    let totalTests = 0;
+    let passedTests = 0;
+
+    // === Test Runner Utility ===
+    function assert(condition, testName, details = '') {
+      totalTests++;
+      const container = document.getElementById('test-list');
+      const testCaseDiv = document.createElement('div');
+      testCaseDiv.className = 'test-case';
+
+      if (condition) {
+        passedTests++;
+        console.log(`%c[PASS] ${testName}`, 'color: green; font-weight: bold;');
+        testCaseDiv.innerHTML = `
+          <div class="test-info">
+            <span class="test-name">${testName}</span>
+            <span class="test-details">${details || 'Assertion passed successfully.'}</span>
+          </div>
+          <span class="badge badge-pass">Pass</span>
+        `;
+      } else {
+        console.log(`%c[FAIL] ${testName}`, 'color: red; font-weight: bold;');
+        testCaseDiv.innerHTML = `
+          <div class="test-info">
+            <span class="test-name" style="color: var(--color-error);">${testName}</span>
+            <span class="test-details" style="color: var(--color-error); font-weight: 500;">Assertion failed.</span>
+          </div>
+          <span class="badge badge-fail">Fail</span>
+        `;
+      }
+      container.appendChild(testCaseDiv);
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const summaryDiv = document.getElementById('summary');
+      summaryDiv.innerText = `${passedTests} / ${totalTests} tests passed`;
+      if (passedTests === totalTests) {
+        summaryDiv.className = 'pass-summary';
+      } else {
+        summaryDiv.className = 'fail-summary';
+      }
+    }
+
+    // === Test Execution ===
+    window.addEventListener('DOMContentLoaded', () => {
+      
+      // Test 1: escapeHtml() escapes script tags
+      try {
+        const input = '<script>alert("xss")<\/script>';
+        const expected = '&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;';
+        assert(escapeHtml(input) === expected, "escapeHtml() - Escapes script tags", `Input: ${input} | Output: ${escapeHtml(input)}`);
+      } catch (err) {
+        assert(false, "escapeHtml() - Escapes script tags", err.message);
+      }
+
+      // Test 2: escapeHtml() escapes quotes
+      try {
+        const input = 'Hello "World" and \'Universe\'';
+        const expected = 'Hello &quot;World&quot; and &#039;Universe&#039;';
+        assert(escapeHtml(input) === expected, "escapeHtml() - Escapes single and double quotes", `Input: ${input} | Output: ${escapeHtml(input)}`);
+      } catch (err) {
+        assert(false, "escapeHtml() - Escapes single and double quotes", err.message);
+      }
+
+      // Test 3: escapeHtml() handles empty strings and null/undefined values
+      try {
+        const val1 = escapeHtml('');
+        const val2 = escapeHtml(null);
+        const val3 = escapeHtml(undefined);
+        assert(val1 === '' && val2 === '' && val3 === '', "escapeHtml() - Handles empty, null, and undefined", `empty: '${val1}', null: '${val2}', undefined: '${val3}'`);
+      } catch (err) {
+        assert(false, "escapeHtml() - Handles empty, null, and undefined", err.message);
+      }
+
+      // Test 4: escapeHtml() handles non-string inputs gracefully
+      try {
+        const input = 12345;
+        const expected = '12345';
+        assert(escapeHtml(input) === expected, "escapeHtml() - Handles non-string input", `Number input converted and escaped to: '${escapeHtml(input)}'`);
+      } catch (err) {
+        assert(false, "escapeHtml() - Handles non-string input", err.message);
+      }
+
+      // Test 5: JSON parsing strips markdown code fences correctly
+      try {
+        const input = '```json\n{"destinationSummary": "Kyoto is beautiful"}\n```';
+        const parsed = parseAndValidateJSON(input);
+        assert(parsed.destinationSummary === "Kyoto is beautiful", "JSON parsing - Strips markdown code fences", `Successfully parsed: '${JSON.stringify(parsed)}'`);
+      } catch (err) {
+        assert(false, "JSON parsing - Strips markdown code fences", err.message);
+      }
+
+      // Test 6: JSON parsing throws and handles malformed input gracefully
+      try {
+        const input = '{"destinationSummary": "Missing closing quote}';
+        let threw = false;
+        try {
+          parseAndValidateJSON(input);
+        } catch (e) {
+          threw = (e.message === "MALFORMED_JSON_RESPONSE");
+        }
+        assert(threw, "JSON parsing - Rejects malformed JSON with custom error", "Correctly caught error and threw 'MALFORMED_JSON_RESPONSE'");
+      } catch (err) {
+        assert(false, "JSON parsing - Rejects malformed JSON with custom error", err.message);
+      }
+
+      // Test 7: Schema validation provides fallbacks so missing fields don't crash rendering
+      try {
+        const input = { destinationSummary: "Summary exists" }; // missing all arrays and groceryList
+        const validated = validateGuideSchema(input);
+        const hasAllArrays = Array.isArray(validated.mustSeeAttractions) && 
+                             Array.isArray(validated.hiddenGems) && 
+                             Array.isArray(validated.groceryList);
+        assert(hasAllArrays && validated.destinationSummary === "Summary exists", "Schema validation - Missing fields fall back to empty arrays", `Validated keys: ${Object.keys(validated).join(', ')}`);
+      } catch (err) {
+        assert(false, "Schema validation - Missing fields fall back to empty arrays", err.message);
+      }
+
+      // Test 8: Budget badge logic returns correct class for over/under/within budget
+      try {
+        const over = getBudgetBadgeClass(120, 100);
+        const under = getBudgetBadgeClass(50, 100);
+        const within = getBudgetBadgeClass(90, 100);
+        assert(over === 'over-budget' && under === 'under-budget' && within === 'within-budget', "Budget badge class logic - Evaluates budget limits correctly", `Over limit: '${over}' | Under limit: '${under}' | Within limit: '${within}'`);
+      } catch (err) {
+        assert(false, "Budget badge class logic - Evaluates budget limits correctly", err.message);
+      }
+
+      // Test 9: Empty destination input is correctly rejected
+      try {
+        const valid = validateDestinationInput("Oaxaca, Mexico");
+        const invalid1 = validateDestinationInput("");
+        const invalid2 = validateDestinationInput("   ");
+        assert(valid === true && invalid1 === false && invalid2 === false, "Input validation - Rejects empty or spacing-only destinations", `Valid check: ${valid} | Empty check: ${invalid1} | Spacing check: ${invalid2}`);
+      } catch (err) {
+        assert(false, "Input validation - Rejects empty or spacing-only destinations", err.message);
+      }
+
+      // Test 10: Toggle logic handles state list correctly (toggleStateItem)
+      try {
+        let list = ["history", "food"];
+        list = toggleStateItem(list, "art"); // adds "art"
+        const added = list.includes("art") && list.length === 3;
+        list = toggleStateItem(list, "food"); // removes "food"
+        const removed = !list.includes("food") && list.length === 2;
+        assert(added && removed, "State toggle logic - Correctly adds/removes items from state lists", `Final list: [${list.join(', ')}]`);
+      } catch (err) {
+        assert(false, "State toggle logic - Correctly adds/removes items from state lists", err.message);
+      }
+
+      // Test 11: API key redaction logic correctly strips the key from error messages
+      try {
+        const apiKey = "gsk_SecretKey12345";
+        const errMsg = "Request failed with key: gsk_SecretKey12345. Unauthorized.";
+        const expected = "Request failed with key: [REDACTED_API_KEY]. Unauthorized.";
+        const redacted = redactApiKey(errMsg, apiKey);
+        assert(redacted === expected, "API key redaction - Strips key from error messages", `Redacted text: '${redacted}'`);
+      } catch (err) {
+        assert(false, "API key redaction - Strips key from error messages", err.message);
+      }
+
+    });
+  </script>
+</body>
+</html>

@@ -16,6 +16,9 @@
   
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Shared Utilities -->
+  <script src="./utils.js"></script>
 
   <style>
     /* -----------------------------------------
@@ -1739,7 +1742,10 @@
       historyContainer: document.getElementById('history-items-container')
     };
 
-    // === Initialize Application ===
+    /**
+     * Initializes the application state, theme, key configuration, 
+     * search parameters, and event listeners.
+     */
     function init() {
       // 1. Theme Configuration
       setTheme(STATE.theme);
@@ -1765,7 +1771,10 @@
       bindEvents();
     }
 
-    // === Theme Management ===
+    /**
+     * Sets the application theme (light/dark) and saves it to localStorage.
+     * @param {string} theme - Theme name ('light' or 'dark').
+     */
     function setTheme(theme) {
       document.documentElement.setAttribute('data-theme', theme);
       STATE.theme = theme;
@@ -1778,7 +1787,9 @@
       lucide.createIcons();
     }
 
-    // === Event Listeners Binding ===
+    /**
+     * Binds click and submit event listeners to page interactive controls.
+     */
     function bindEvents() {
       // Theme toggling
       el.themeBtn.addEventListener('click', () => {
@@ -1884,7 +1895,11 @@
       });
     }
 
-    // === UI Drawer Controls ===
+    /**
+     * Toggles side drawers overlay visibility.
+     * @param {string} type - Drawer identifier ('settings' or 'history').
+     * @param {boolean} show - True to display, false to hide.
+     */
     function toggleDrawer(type, show) {
       if (show) {
         el.backdrop.classList.add('active');
@@ -1902,7 +1917,10 @@
       }
     }
 
-    // === Toast Notification Alerts ===
+    /**
+     * Displays a temporary toast notification alert on the page.
+     * @param {string} msg - Message content.
+     */
     function showToast(msg) {
       document.getElementById('toast-text').innerText = msg;
       el.toast.classList.add('active');
@@ -1911,7 +1929,10 @@
       }, 3500);
     }
 
-    // === Form Input Extraction ===
+    /**
+     * Extracts values from the travel configuration input form.
+     * @returns {object} - Form configuration object.
+     */
     function getFormConfiguration() {
       const interests = [];
       document.querySelectorAll('input[name="interests"]:checked').forEach(cb => {
@@ -1925,7 +1946,9 @@
       };
     }
 
-    // === Query Parameter Processing ===
+    /**
+     * Reads URL query parameters and pre-populates/triggers searches.
+     */
     function handleQueryParams() {
       const params = new URLSearchParams(window.location.search);
       const dest = params.get('dest');
@@ -1955,7 +1978,11 @@
       }
     }
 
-    // === Error UI Helper ===
+    /**
+     * Renders a descriptive error message box in the UI.
+     * @param {string} title - Error title header.
+     * @param {string} message - Descriptive details.
+     */
     function showErrorState(title, message) {
       el.guideOutput.style.display = 'none';
       el.loadingBox.style.display = 'none';
@@ -1965,11 +1992,15 @@
       el.errorBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    // === Groq API Query Orchestration ===
+    /**
+     * Orchestrates the Groq API request, handles the loading spinner,
+     * redacts potential key leaks on failure, and triggers rendering.
+     * @returns {Promise<void>}
+     */
     async function generateGuide() {
       const config = getFormConfiguration();
 
-      if (!config.destination) {
+      if (!validateDestinationInput(config.destination)) {
         showErrorState("Destination Missing", "Please enter a valid destination city or region to begin the discovery.");
         return;
       }
@@ -2085,18 +2116,9 @@ Ensure the response contains no conversational text outside of this JSON object.
           throw new Error("Received empty content from Groq. Please try again.");
         }
 
-        let rawText = data.choices[0].message.content.trim();
-        // Defensive check: strip potential markdown code blocks if the API returns them
-        if (rawText.startsWith("```")) {
-          rawText = rawText.replace(/^```(?:json)?/, "").replace(/```$/, "").trim();
-        }
-
-        let parsedGuide;
-        try {
-          parsedGuide = JSON.parse(rawText);
-        } catch (jsonErr) {
-          throw new Error("MALFORMED_JSON_RESPONSE");
-        }
+        let rawText = data.choices[0].message.content;
+        let parsedGuide = parseAndValidateJSON(rawText);
+        parsedGuide = validateGuideSchema(parsedGuide);
 
         // Render guide UI
         renderGuide(config.destination, parsedGuide);
@@ -2106,10 +2128,7 @@ Ensure the response contains no conversational text outside of this JSON object.
 
       } catch (err) {
         // Redact any occurrences of API key from the logged error / error message
-        let cleanMsg = err.message || "An unexpected error occurred during exploration.";
-        if (STATE.apiKey) {
-          cleanMsg = cleanMsg.replaceAll(STATE.apiKey, "[REDACTED_API_KEY]");
-        }
+        let cleanMsg = redactApiKey(err.message || "An unexpected error occurred during exploration.", STATE.apiKey);
 
         let title = "Exploration Halted";
         let desc = cleanMsg;
@@ -2136,7 +2155,11 @@ Ensure the response contains no conversational text outside of this JSON object.
       }
     }
 
-    // === Guide Presentation Rendering ===
+    /**
+     * Renders the parsed travel guide data to the corresponding UI panels.
+     * @param {string} destName - The name of the destination.
+     * @param {object} data - The validated travel guide data object.
+     */
     function renderGuide(destName, data) {
       STATE.currentGuide = data;
 
@@ -2159,11 +2182,11 @@ Ensure the response contains no conversational text outside of this JSON object.
           const card = document.createElement('div');
           card.className = 'attraction-card';
           card.innerHTML = `
-            <h4 class="card-title">${item.name}</h4>
-            <p class="card-body">${item.why}</p>
+            <h4 class="card-title">${escapeHtml(item.name)}</h4>
+            <p class="card-body">${escapeHtml(item.why)}</p>
             <div class="insider-tip">
               <div class="insider-tip-title"><i data-lucide="sparkles"></i> Insider Tip</div>
-              <p>${item.insiderTip}</p>
+              <p>${escapeHtml(item.insiderTip)}</p>
             </div>
           `;
           el.outAttractions.appendChild(card);
@@ -2184,11 +2207,11 @@ Ensure the response contains no conversational text outside of this JSON object.
           const card = document.createElement('div');
           card.className = 'gem-card';
           card.innerHTML = `
-            <h4 class="gem-card-title"><i data-lucide="eye-off"></i> ${item.name}</h4>
-            <p class="card-body">${item.description}</p>
+            <h4 class="gem-card-title"><i data-lucide="eye-off"></i> ${escapeHtml(item.name)}</h4>
+            <p class="card-body">${escapeHtml(item.description)}</p>
             <div class="gem-find-box">
               <div class="gem-find-title"><i data-lucide="map"></i> How to discover</div>
-              <p>${item.howToFind}</p>
+              <p>${escapeHtml(item.howToFind)}</p>
             </div>
           `;
           el.outGems.appendChild(card);
@@ -2214,9 +2237,9 @@ Ensure the response contains no conversational text outside of this JSON object.
           div.innerHTML = `
             <div class="timeline-dot"></div>
             <div class="timeline-card">
-              <span class="timeline-when"><i data-lucide="calendar"></i> ${item.when}</span>
-              <h4 class="timeline-title">${item.event}</h4>
-              <p class="timeline-why">${item.whyItMatters}</p>
+              <span class="timeline-when"><i data-lucide="calendar"></i> ${escapeHtml(item.when)}</span>
+              <h4 class="timeline-title">${escapeHtml(item.event)}</h4>
+              <p class="timeline-why">${escapeHtml(item.whyItMatters)}</p>
             </div>
           `;
           el.outEvents.appendChild(div);
@@ -2237,8 +2260,8 @@ Ensure the response contains no conversational text outside of this JSON object.
           const card = document.createElement('div');
           card.className = 'etiquette-card';
           card.innerHTML = `
-            <h4 class="etiquette-tip"><i data-lucide="book-open"></i> ${item.tip}</h4>
-            <p class="etiquette-reason">${item.reason}</p>
+            <h4 class="etiquette-tip"><i data-lucide="book-open"></i> ${escapeHtml(item.tip)}</h4>
+            <p class="etiquette-reason">${escapeHtml(item.reason)}</p>
           `;
           el.outEtiquette.appendChild(card);
         });
@@ -2259,11 +2282,11 @@ Ensure the response contains no conversational text outside of this JSON object.
           row.className = 'experience-row';
           row.innerHTML = `
             <div class="exp-left">
-              <h4 class="exp-title">${item.experience}</h4>
+              <h4 class="exp-title">${escapeHtml(item.experience)}</h4>
             </div>
             <div>
               <div class="exp-engage-title"><i data-lucide="smile"></i> How to Engage</div>
-              <p class="exp-engage">${item.howToEngage}</p>
+              <p class="exp-engage">${escapeHtml(item.howToEngage)}</p>
             </div>
           `;
           el.outExperiences.appendChild(row);
@@ -2280,7 +2303,12 @@ Ensure the response contains no conversational text outside of this JSON object.
       el.guideOutput.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    // === History Entry Preservation ===
+    /**
+     * Saves a successfully compiled travel guide configuration and data to history.
+     * @param {string} dest - Destination name.
+     * @param {object} config - User configuration selections.
+     * @param {object} guideData - The compiled travel guide response.
+     */
     function saveToHistory(dest, config, guideData) {
       // Avoid duplicate destination name entries in active stack
       STATE.history = STATE.history.filter(item => item.dest.toLowerCase() !== dest.toLowerCase());
@@ -2301,7 +2329,9 @@ Ensure the response contains no conversational text outside of this JSON object.
       renderHistory();
     }
 
-    // === History Navigation Display ===
+    /**
+     * Renders history drawer button selectors based on saved journeys.
+     */
     function renderHistory() {
       el.historyContainer.innerHTML = '';
       
@@ -2328,7 +2358,10 @@ Ensure the response contains no conversational text outside of this JSON object.
       lucide.createIcons();
     }
 
-    // === History Item Retrieval ===
+    /**
+     * Pre-populates and renders a travel guide from saved history.
+     * @param {number} index - Index of the history item to load.
+     */
     window.loadHistoryItem = function(index) {
       const item = STATE.history[index];
       if (!item) return;
@@ -2352,7 +2385,10 @@ Ensure the response contains no conversational text outside of this JSON object.
       showToast(`Loaded expedition: ${item.dest}`);
     };
 
-    // === History Entry Removal ===
+    /**
+     * Deletes a journal entry from the history list and localStorage.
+     * @param {number} index - Index of the history item to delete.
+     */
     window.deleteHistoryItem = function(index) {
       STATE.history.splice(index, 1);
       localStorage.setItem('cc_history', JSON.stringify(STATE.history));
